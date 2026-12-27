@@ -1,0 +1,102 @@
+name: Linux packages
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable launcher version (empty for latest)
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.resolve.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install packaging tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y apt-utils rpm rpm2cpio cpio createrepo-c desktop-file-utils python3-cryptography python3-yaml ruby shellcheck
+      - id: resolve
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          version=$(/usr/bin/python3 fetch.py ${VERSION:+"$VERSION"})
+          if [[ "$GITHUB_EVENT_NAME" != schedule || "$version" != "$(jq -r .version launcher.json)" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.resolve.outputs.changed == 'true'
+        run: |
+          export PATH=/usr/bin:$PATH
+          shellcheck build.sh check.sh sign.sh assets/wrapper
+          ./build.sh "$(cat work/version)"
+          ./check.sh
+          tar czf out/recipes.tar.gz Formula games-action launcher.json packages snap
+      - uses: actions/upload-artifact@v4
+        if: steps.resolve.outputs.changed == 'true'
+        with:
+          name: linux-packages
+          path: out/
+          retention-days: 14
+  update:
+    if: github.event_name == 'schedule' && needs.build.outputs.changed == 'true'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-packages
+          path: out
+      - run: |
+          git rm -r games-action/horizon-launcher-bin
+          tar xzf out/recipes.tar.gz
+          git add Formula games-action launcher.json packages snap
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update launcher to $(cat out/version)"
+          git push origin HEAD:main
+  publish:
+    needs: build
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      vars.PUBLISH_LINUX == 'true' && needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    environment: linux-publishing
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-packages
+          path: out
+      - run: sudo apt-get update -qq && sudo apt-get install -y rpm createrepo-c
+      - name: Sign and verify
+        env:
+          PACKAGING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+          SIGNING_FINGERPRINT: ${{ vars.LINUX_SIGNING_FINGERPRINT }}
+        run: |
+          export GNUPGHOME=$(mktemp -d "$RUNNER_TEMP/gnupg.XXXXXXXX")
+          trap 'gpgconf --kill gpg-agent; rm -rf "$GNUPGHOME"' EXIT
+          printf '%s' "$PACKAGING_KEY" | gpg --batch --import
+          unset PACKAGING_KEY
+          ./sign.sh
+          rm out/recipes.tar.gz
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+      - uses: actions/deploy-pages@v4

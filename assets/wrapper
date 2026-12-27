@@ -1,0 +1,4 @@
+#!/bin/sh
+export HORIZON_LAUNCHER_NO_SELF_UPDATE=1
+export HORIZON_LAUNCHER_DESKTOP_EXEC=/usr/bin/horizon-launcher
+exec /usr/lib/horizon-launcher/horizon-launcher "$@"

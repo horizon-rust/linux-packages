@@ -1,0 +1,27 @@
+name: horizon-launcher
+base: core24
+version: '@VERSION@'
+summary: Install, prepare and play Horizon
+description: |
+  Launcher for Horizon, a Rust implementation of Minecraft Java Edition.
+  Requires a Minecraft Java Edition account. Game files are obtained separately.
+grade: devel
+confinement: strict
+platforms:
+  amd64:
+apps:
+  horizon-launcher:
+    command: bin/horizon-launcher
+    extensions: [gnome]
+    plugs: [network, network-bind, home, audio-playback, joystick]
+    environment:
+      HORIZON_LAUNCHER_NO_SELF_UPDATE: '1'
+      HORIZON_LAUNCHER_DESKTOP_EXEC: /snap/bin/horizon-launcher
+parts:
+  launcher:
+    plugin: dump
+    source: '@URL@'
+    source-checksum: sha256/@HASH@
+    organize:
+      horizon-launcher: bin/horizon-launcher
+    stage-packages: [libxkbcommon-x11-0, libvulkan1, xdg-utils]
