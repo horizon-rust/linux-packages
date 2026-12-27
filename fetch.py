@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -23,7 +24,12 @@ def download(url, path):
 def latest():
     for page in range(1, 11):
         path = work / "releases.json"
-        download(f"https://api.github.com/repos/{repo}/releases?per_page=100&page={page}", path)
+        endpoint = f"repos/{repo}/releases?per_page=100&page={page}"
+        if os.environ.get("GH_TOKEN"):
+            with path.open("wb") as output:
+                subprocess.run(["gh", "api", endpoint], stdout=output, check=True)
+        else:
+            download(f"https://api.github.com/{endpoint}", path)
         releases = json.loads(path.read_bytes())
         for release in releases:
             if not release["draft"] and not release["prerelease"]:
