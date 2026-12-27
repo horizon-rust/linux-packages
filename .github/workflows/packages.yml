@@ -20,6 +20,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       changed: ${{ steps.resolve.outputs.changed }}
+      target: ${{ steps.resolve.outputs.target }}
     steps:
       - uses: actions/checkout@v4
       - name: Install packaging tools
@@ -30,8 +31,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
+          APPROVED: ${{ vars.APPROVED_PACKAGING_SHA256 }}
         run: |
           version=$(/usr/bin/python3 fetch.py ${VERSION:+"$VERSION"})
+          # Generated recipes change with every release. All inputs to the build and
+          # signing process must match the reviewed revision for unattended updates.
+          digest=$(git ls-tree -r HEAD -- .github assets templates build.sh check.sh sign.sh fetch.py render.py launcher.spec release-keys.txt horizon.asc | sha256sum | cut -d' ' -f1)
+          current=$(jq -r .version launcher.json)
+          if [[ -z "$VERSION" && "$digest" == "$APPROVED" ]] && dpkg --compare-versions "$version" ge "$current"; then
+            echo "target=linux-updates" >> "$GITHUB_OUTPUT"
+          else
+            echo "target=linux-publishing" >> "$GITHUB_OUTPUT"
+          fi
           if [[ "$GITHUB_EVENT_NAME" != schedule || "$version" != "$(jq -r .version launcher.json)" ]]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
@@ -50,7 +61,7 @@ jobs:
           retention-days: 14
   update:
     if: github.event_name == 'schedule' && needs.build.outputs.changed == 'true'
-    needs: build
+    needs: [build, publish]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -74,7 +85,7 @@ jobs:
       github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
       vars.PUBLISH_LINUX == 'true' && needs.build.outputs.changed == 'true'
     runs-on: ubuntu-24.04
-    environment: linux-publishing
+    environment: ${{ needs.build.outputs.target }}
     permissions:
       contents: read
       pages: write

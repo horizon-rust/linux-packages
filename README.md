@@ -9,8 +9,10 @@ For Arch, use the existing [AUR package](https://aur.archlinux.org/packages/hori
 
 The DEB and RPM are built as [workflow artifacts](https://github.com/horizon-rust/linux-packages/actions/workflows/packages.yml).
 The signed APT and RPM feeds require an approved Pages deployment before use.
-The Homebrew formula, Pacstall recipe, Gentoo overlay, Nix expression and development
-Snap are experimental. They have not been accepted into upstream catalogs.
+This repository doubles as a Homebrew tap, Gentoo overlay and source for Nix and
+Pacstall. These are project-hosted packages. The development Snap is experimental.
+The launcher CLI ran on Debian 13, Ubuntu 24.04, Fedora 44, Homebrew and Pacstall.
+Gentoo installation was tested without dependency resolution. The Nix build passed.
 Full desktop, sign-in, native mod and game launch tests are still needed on each target.
 
 ## Build on Ubuntu 24.04
@@ -34,9 +36,10 @@ Review key rotations separately. The build verifies the tag-bound signature over
 and verifies both Linux assets. The DEB and RPM keep the tarball's executable unchanged.
 The wrapper disables launcher self-update and points desktop registrations back to the wrapper.
 
-## Testing experimental channels
+## Project-hosted packages
 
-From a checkout with the respective package manager installed, use the relevant command.
+Use the commands for your package manager. For Nix, Pacstall or Snap, first
+clone this repository and change into its root directory.
 
 ```sh
 brew tap horizon-rust/linux-packages https://github.com/horizon-rust/linux-packages.git
@@ -47,7 +50,7 @@ pacstall -I ./packages/horizon-launcher-bin/horizon-launcher-bin.pacscript
 snapcraft pack
 ```
 
-For Gentoo, use the repository root as a Git overlay named horizon-linux
+For Gentoo, use https://github.com/horizon-rust/linux-packages.git as a Git overlay named horizon-linux
 and test games-action/horizon-launcher-bin on ~amd64. The Snap is a development
 build. Test confinement, browser login, keyring access, graphics and game preparation
 before requesting store publication.
@@ -61,10 +64,14 @@ Verify the full fingerprint before trusting it.
 14A2 D81D BA3B F020 2711  57CC C1BC 7B68 3299 B4B5
 ```
 
-Production deployments run from main and require approval in the linux-publishing
-environment. Review the workflow, commit and selected upstream release before
+Signed updates from main use linux-updates without a prompt when the packaging
+inputs match APPROVED_PACKAGING_SHA256 and the latest stable version has not
+decreased. Explicit version overrides, rollbacks and changes to the packaging
+inputs use linux-publishing with required review. After reviewing code changes,
+refresh the repository variable with the digest command in the workflow.
+Both environments are restricted to main. Review the workflow, commit and selected upstream release before
 approving. GitHub stores the dedicated signing key as LINUX_SIGNING_KEY and
-its full fingerprint as LINUX_SIGNING_FINGERPRINT in that environment.
+its full fingerprint as LINUX_SIGNING_FINGERPRINT in each environment.
 Keep a separate offline backup and the revocation certificate. Rotate the key
 before expiry and update the public key, environment and consumer trust stores.
 Do not use Horizon's upstream release keys for package signing.

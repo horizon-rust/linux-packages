@@ -25,6 +25,9 @@ def render(template, output):
     body = Path("templates", template).read_text()
     for name, value in values.items():
         body = body.replace(f"@{name}@", value)
+    if template.endswith(".pacscript"):
+        # Pacstall treats a literal @ as an extraction destination.
+        body = body.replace("launcher@" + version, "launcher%40" + version)
     path = Path(output)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(body)

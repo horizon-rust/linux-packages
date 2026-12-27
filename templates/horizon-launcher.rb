@@ -15,9 +15,12 @@ class HorizonLauncher < Formula
 
   def install
     libexec.install "horizon-launcher"
-    (bin/"horizon-launcher").write_env_script libexec/"horizon-launcher",
-      HORIZON_LAUNCHER_NO_SELF_UPDATE: "1",
-      HORIZON_LAUNCHER_DESKTOP_EXEC: (bin/"horizon-launcher").to_s
+    (bin/"horizon-launcher").write <<~EOS
+      #!/bin/sh
+      export HORIZON_LAUNCHER_NO_SELF_UPDATE=1
+      export HORIZON_LAUNCHER_DESKTOP_EXEC="#{opt_bin}/horizon-launcher"
+      exec "#{HOMEBREW_PREFIX}/lib/ld.so" --library-path "#{HOMEBREW_PREFIX}/lib:#{HOMEBREW_PREFIX}/opt/glibc/lib:/usr/lib/x86_64-linux-gnu:/usr/lib64:/usr/lib" "#{opt_libexec}/horizon-launcher" "$@"
+    EOS
   end
 
   def caveats
