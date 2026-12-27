@@ -8,7 +8,7 @@ For Arch, use the existing [AUR package](https://aur.archlinux.org/packages/hori
 ## Status
 
 The DEB and RPM are built as [workflow artifacts](https://github.com/horizon-rust/linux-packages/actions/workflows/packages.yml).
-The APT and RPM repositories require the signing and Pages setup below before use.
+The signed APT and RPM feeds require an approved Pages deployment before use.
 The Homebrew formula, Pacstall recipe, Gentoo overlay, Nix expression and development
 Snap are experimental. They have not been accepted into upstream catalogs.
 Full desktop, sign-in, native mod and game launch tests are still needed on each target.
@@ -52,23 +52,32 @@ and test games-action/horizon-launcher-bin on ~amd64. The Snap is a development
 build. Test confinement, browser login, keyring access, graphics and game preparation
 before requesting store publication.
 
-## Enable signed distribution
+## Signing and deployment
 
-1. Confirm release approval and the packaging key custodian. Use a dedicated signing-only
-   RSA key for unattended packaging. Keep an offline backup and revocation certificate.
-   Never use Horizon's upstream release key. This workflow expects an unencrypted ASCII-armored
-   secret key in a protected environment.
-2. In Settings → Environments, restrict **linux-publishing** to main, add the required
-   reviewers, set secret **LINUX_SIGNING_KEY** to that export and environment variable
-   **LINUX_SIGNING_FINGERPRINT** to the full fingerprint. Publish the fingerprint independently.
-3. In Settings → Pages choose GitHub Actions. The default project URL works without DNS.
-   For packages.playhorizon.dev, verify the domain with GitHub first, configure a CNAME
-   to horizon-rust.github.io and enable HTTPS.
-4. Set the repository Actions variable **PUBLISH_LINUX** to **true** and run Linux packages
-   manually on main. Approve the environment deployment. Check horizon.asc, apt/InRelease,
-   rpm/repodata/repomd.xml.asc and the package signatures before advertising the feed.
-   Each deployment replaces the prior snapshot. To retry or roll back, dispatch the workflow
-   with the desired stable version and pause scheduled updates for a sustained rollback.
+The [Linux packaging public key](horizon.asc) expires on 2028-12-26.
+Verify the full fingerprint before trusting it.
+
+```text
+14A2 D81D BA3B F020 2711  57CC C1BC 7B68 3299 B4B5
+```
+
+Production deployments run from main and require approval in the linux-publishing
+environment. Review the workflow, commit and selected upstream release before
+approving. GitHub stores the dedicated signing key as LINUX_SIGNING_KEY and
+its full fingerprint as LINUX_SIGNING_FINGERPRINT in that environment.
+Keep a separate offline backup and the revocation certificate. Rotate the key
+before expiry and update the public key, environment and consumer trust stores.
+Do not use Horizon's upstream release keys for package signing.
+
+Set the repository variable PUBLISH_LINUX to false to pause publishing.
+To retry, run Linux packages manually on main. Each deployment replaces the
+previous snapshot. For a rollback, pause scheduled updates and dispatch the workflow
+with the desired stable launcher version.
+
+After approval, check the [published key](https://horizon-rust.github.io/linux-packages/horizon.asc),
+[APT metadata](https://horizon-rust.github.io/linux-packages/apt/InRelease),
+[RPM metadata signature](https://horizon-rust.github.io/linux-packages/rpm/repodata/repomd.xml.asc)
+and package signatures before advertising the feed.
 
 Use a flat APT source with the published /apt/ URL, suite ./ and Signed-By pointing to
 the fingerprint-verified key. DNF uses /rpm/ with gpgcheck=1 and repo_gpgcheck=1.
