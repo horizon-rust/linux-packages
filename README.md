@@ -5,10 +5,43 @@ The launcher downloads game files separately. You need a Minecraft Java Edition 
 a Vulkan driver and, on conventional Linux systems, glibc 2.35 or later.
 For Arch, use the existing [AUR package](https://aur.archlinux.org/packages/horizon-launcher-bin).
 
+## Install on Linux
+
+Choose your distribution below. Run the commands in a writable directory with
+curl installed. They download the signing key to `horizon.asc` and verify it
+before adding the repository. Start the launcher with `horizon-launcher`.
+
+### Debian and Ubuntu
+
+```sh
+curl -fsSL https://horizon-rust.github.io/linux-packages/horizon.asc -o horizon.asc &&
+echo 'fc6f00de00faa205d7b51966baab95fd3317faad4685798610e3ae78141f50cd  horizon.asc' | sha256sum -c - &&
+sudo install -Dm644 horizon.asc /etc/apt/keyrings/horizon.asc &&
+echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/horizon.asc] https://horizon-rust.github.io/linux-packages/apt/ ./' | sudo tee /etc/apt/sources.list.d/horizon.list &&
+sudo apt update &&
+sudo apt install horizon-launcher
+```
+
+### Fedora
+
+```sh
+curl -fsSL https://horizon-rust.github.io/linux-packages/horizon.asc -o horizon.asc &&
+echo 'fc6f00de00faa205d7b51966baab95fd3317faad4685798610e3ae78141f50cd  horizon.asc' | sha256sum -c - &&
+sudo install -Dm644 horizon.asc /etc/pki/rpm-gpg/horizon.asc &&
+echo '[horizon]
+name=Horizon
+baseurl=https://horizon-rust.github.io/linux-packages/rpm/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/horizon.asc' | sudo tee /etc/yum.repos.d/horizon.repo &&
+sudo dnf install horizon-launcher
+```
+
 ## Status
 
 The DEB and RPM are built as [workflow artifacts](https://github.com/horizon-rust/linux-packages/actions/workflows/packages.yml).
-The signed APT and RPM feeds require an approved Pages deployment before use.
+The signed APT and RPM feeds are hosted on GitHub Pages.
 This repository doubles as a Homebrew tap, Gentoo overlay and source for Nix and
 Pacstall. These are project-hosted packages. The development Snap is experimental.
 The launcher CLI ran on Debian 13, Ubuntu 24.04, Fedora 44, Homebrew and Pacstall.
