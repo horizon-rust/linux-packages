@@ -59,7 +59,7 @@ python3-yaml, ruby, shellcheck and curl. From the repository root run
 ```
 
 The build replaces the work/root, work/rpm and out directories and renders recipes in this
-checkout. Edit templates instead of generated recipes. The scheduled workflow looks for
+checkout. Edit templates instead of generated recipes. Default manual runs and scheduled runs refresh recipes after publishing. The schedule looks for
 stable launcher tags every four hours and updates recipes when the version changes.
 The game owns GitHub's latest release, so the resolver selects launcher tags separately.
 
@@ -128,3 +128,12 @@ Never disable signature checking to use a build artifact.
 Desktop files, icons and licence notices are from
 [Horizon](https://github.com/horizon-rust/horizon/tree/launcher@0.2.142).
 No Mojang game data is included.
+
+## Snap Store
+
+After the signed feed deploys, the workflow builds the strict development
+Snap from the same verified recipe and saves it as horizon-snap. To opt in to
+edge releases, register horizon-launcher, set SNAPCRAFT_STORE_CREDENTIALS
+as an Actions secret scoped to this snap and edge, then set the SNAP_EDGE
+repository variable to true and run Linux packages without a version override.
+Review the first installation before enabling any stable release channel.

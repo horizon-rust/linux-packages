@@ -60,7 +60,7 @@ jobs:
           path: out/
           retention-days: 14
   update:
-    if: github.event_name == 'schedule' && needs.build.outputs.changed == 'true'
+    if: needs.build.outputs.changed == 'true' && needs.build.outputs.target == 'linux-updates'
     needs: [build, publish]
     runs-on: ubuntu-24.04
     permissions:
@@ -75,6 +75,7 @@ jobs:
           git rm -r games-action/horizon-launcher-bin
           tar xzf out/recipes.tar.gz
           git add Formula games-action launcher.json packages snap
+          git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Update launcher to $(cat out/version)"
@@ -112,3 +113,36 @@ jobs:
         with:
           path: out
       - uses: actions/deploy-pages@v4
+  snap:
+    needs: [build, publish]
+    if: needs.build.outputs.changed == 'true' && needs.build.outputs.target == 'linux-updates'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-packages
+          path: out
+      - name: Use the verified release recipe
+        run: |
+          tar xzf out/recipes.tar.gz snap/snapcraft.yaml
+          mkdir -p snap/gui
+          cp assets/horizon.svg snap/gui/icon.svg
+          sed 's|^Icon=.*|Icon=${SNAP}/meta/gui/icon.svg|' assets/horizon-launcher.desktop > snap/gui/horizon-launcher.desktop
+      - uses: canonical/action-build@3bdaa03e1ba6bf59a65f84a751d943d549a54e79
+        id: pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horizon-snap
+          path: ${{ steps.pack.outputs.snap }}
+          if-no-files-found: error
+      - name: Publish the development build to edge
+        if: vars.SNAP_EDGE == 'true'
+        uses: snapcore/action-publish@214b86e5ca036ead1668c79afb81e550e6c54d40
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        with:
+          snap: ${{ steps.pack.outputs.snap }}
+          release: edge
