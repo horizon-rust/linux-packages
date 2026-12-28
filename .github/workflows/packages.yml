@@ -103,7 +103,8 @@ jobs:
           PACKAGING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
           SIGNING_FINGERPRINT: ${{ vars.LINUX_SIGNING_FINGERPRINT }}
         run: |
-          export GNUPGHOME=$(mktemp -d "$RUNNER_TEMP/gnupg.XXXXXXXX")
+          GNUPGHOME=$(mktemp -d "$RUNNER_TEMP/gnupg.XXXXXXXX")
+          export GNUPGHOME
           trap 'gpgconf --kill gpg-agent; rm -rf "$GNUPGHOME"' EXIT
           printf '%s' "$PACKAGING_KEY" | gpg --batch --import
           unset PACKAGING_KEY
@@ -130,6 +131,7 @@ jobs:
           tar xzf out/recipes.tar.gz snap/snapcraft.yaml
           mkdir -p snap/gui
           cp assets/horizon.svg snap/gui/icon.svg
+          # shellcheck disable=SC2016 # SNAP expands when the desktop entry runs.
           sed 's|^Icon=.*|Icon=${SNAP}/meta/gui/icon.svg|' assets/horizon-launcher.desktop > snap/gui/horizon-launcher.desktop
       - uses: canonical/action-build@3bdaa03e1ba6bf59a65f84a751d943d549a54e79
         id: pack
