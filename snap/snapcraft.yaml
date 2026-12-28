@@ -1,6 +1,6 @@
 name: horizon-launcher
 base: core24
-version: '0.2.146'
+version: '0.2.149'
 summary: Install, prepare and play Horizon
 description: |
   Launcher for Horizon, a Rust implementation of Minecraft Java Edition.
@@ -20,8 +20,8 @@ apps:
 parts:
   launcher:
     plugin: dump
-    source: 'https://github.com/horizon-rust/horizon/releases/download/launcher@0.2.146/horizon-launcher-linux-x86_64.tar.gz'
-    source-checksum: sha256/f81d4cf8ccc15077c1627f185834212a3081295a92f6e1e3595bbb6f9d8f299f
+    source: 'https://github.com/horizon-rust/horizon/releases/download/launcher@0.2.149/horizon-launcher-linux-x86_64.tar.gz'
+    source-checksum: sha256/d7a11f9b71e0ee7261f1e034cdc040f9942b70e38014ef943213dbdffdb2b49b
     organize:
       horizon-launcher: bin/horizon-launcher
     stage-packages: [libxkbcommon-x11-0, libvulkan1, xdg-utils]
