@@ -132,7 +132,7 @@ No Mojang game data is included.
 
 ## Snap Store
 
-After the signed feed deploys, the workflow builds the strict development
+With SNAP_EDGE enabled, after the signed feed deploys the workflow builds the strict development
 Snap from the same verified recipe and saves it as horizon-snap. To opt in to
 edge releases, register horizon-launcher, set SNAPCRAFT_STORE_CREDENTIALS
 as an Actions secret scoped to this snap and edge, then set the SNAP_EDGE
