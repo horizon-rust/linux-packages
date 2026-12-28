@@ -71,7 +71,7 @@ The wrapper disables launcher self-update and points desktop registrations back 
 
 ## Project-hosted packages
 
-Use the commands for your package manager. For Nix, Pacstall or Snap, first
+Use the commands for your package manager. For Nix or Snap, first
 clone this repository and change into its root directory.
 
 ```sh
@@ -79,7 +79,8 @@ brew tap horizon-rust/linux-packages https://github.com/horizon-rust/linux-packa
 brew install horizon-rust/linux-packages/horizon-launcher
 
 nix-build default.nix
-pacstall -I ./packages/horizon-launcher-bin/horizon-launcher-bin.pacscript
+pacstall -A https://github.com/horizon-rust/linux-packages/tree/main
+pacstall -I horizon-launcher-bin
 snapcraft pack
 ```
 
