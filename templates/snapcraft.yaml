@@ -5,7 +5,10 @@ summary: Install, prepare and play Horizon
 description: |
   Launcher for Horizon, a Rust implementation of Minecraft Java Edition.
   Requires a Minecraft Java Edition account. Game files are obtained separately.
-grade: devel
+grade: stable
+license: LGPL-3.0-or-later
+website: https://playhorizon.dev
+issues: https://github.com/horizon-rust/horizon/issues
 confinement: strict
 platforms:
   amd64:

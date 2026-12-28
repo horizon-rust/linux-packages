@@ -43,7 +43,7 @@ sudo dnf install horizon-launcher
 The DEB and RPM are built as [workflow artifacts](https://github.com/horizon-rust/linux-packages/actions/workflows/packages.yml).
 The signed APT and RPM feeds are hosted on GitHub Pages.
 This repository doubles as a Homebrew tap, Gentoo overlay and source for Nix and
-Pacstall. These are project-hosted packages. The development Snap is experimental.
+Pacstall. These are project-hosted packages.
 The launcher CLI ran on Debian 13, Ubuntu 24.04, Fedora 44, Homebrew and Pacstall.
 Gentoo installation was tested without dependency resolution. The Nix build passed.
 Full desktop, sign-in, native mod and game launch tests are still needed on each target.
@@ -71,7 +71,7 @@ The wrapper disables launcher self-update and points desktop registrations back 
 
 ## Project-hosted packages
 
-Use the commands for your package manager. For Nix or Snap, first
+Use the commands for your package manager. For Nix, first
 clone this repository and change into its root directory.
 
 ```sh
@@ -81,13 +81,11 @@ brew install horizon-rust/linux-packages/horizon-launcher
 nix-build default.nix
 pacstall -A https://github.com/horizon-rust/linux-packages/tree/main
 pacstall -I horizon-launcher-bin
-snapcraft pack
+sudo snap install horizon-launcher
 ```
 
 For Gentoo, use https://github.com/horizon-rust/linux-packages.git as a Git overlay named horizon-linux
-and test games-action/horizon-launcher-bin on ~amd64. The Snap is a development
-build. Test confinement, browser login, keyring access, graphics and game preparation
-before requesting store publication.
+and test games-action/horizon-launcher-bin on ~amd64.
 
 ## Signing and deployment
 
@@ -132,12 +130,14 @@ No Mojang game data is included.
 
 ## Snap Store
 
-With SNAP_EDGE enabled, after the signed feed deploys the workflow builds the strict development
-Snap from the same verified recipe and saves it as horizon-snap. To opt in to
-edge releases, register horizon-launcher, set SNAPCRAFT_STORE_CREDENTIALS
-as an Actions secret scoped to this snap and edge, then set the SNAP_EDGE
-repository variable to true and run Linux packages without a version override.
-Review the first installation before enabling any stable release channel.
+With PUBLISH_SNAP enabled, the signed feed deployment is followed by a strict
+Snap build from the same verified release. The workflow installs the artifact on
+a disposable runner and checks the launcher CLI before publishing the same
+revision to stable and edge. Updates are delivered by snapd.
+
+Keep SNAPCRAFT_STORE_CREDENTIALS scoped to horizon-launcher on stable and edge.
+Renew before expiry. To retry a failed upload, dispatch Linux packages without
+a version override. The CLI check does not exercise sign-in or gameplay.
 
 ## Horizon Flatpak repository
 

@@ -117,7 +117,7 @@ jobs:
       - uses: actions/deploy-pages@v4
   snap:
     needs: [build, publish]
-    if: vars.SNAP_EDGE == 'true' && needs.build.outputs.changed == 'true' && needs.build.outputs.target == 'linux-updates'
+    if: vars.PUBLISH_SNAP == 'true' && needs.build.outputs.changed == 'true' && needs.build.outputs.target == 'linux-updates'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -142,11 +142,25 @@ jobs:
           name: horizon-snap
           path: ${{ steps.pack.outputs.snap }}
           if-no-files-found: error
-      - name: Publish the development build to edge
-        if: vars.SNAP_EDGE == 'true'
+      - name: Check the packaged launcher under strict confinement
+        env:
+          SNAP_FILE: ${{ steps.pack.outputs.snap }}
+        run: |
+          sudo snap install --dangerous "$SNAP_FILE"
+          mkdir -p "$HOME/snap/horizon-launcher/common"
+          scratch=$(mktemp -d "$HOME/snap/horizon-launcher/common/check.XXXXXXXX")
+          cd "$scratch"
+          export HORIZON_LAUNCHER_HOME="$scratch/launcher" HORIZON_HOME="$scratch/game"
+          export XDG_DATA_HOME="$scratch/data" XDG_CONFIG_HOME="$scratch/config"
+          export HORIZON_LAUNCHER_NO_SELF_UPDATE=1 HORIZON_NO_AUDIO=1
+          export HORIZON_LAUNCHER_TRASH="$scratch/trash" HORIZON_LAUNCHER_CLIPBOARD="$scratch/clipboard"
+          export HORIZON_LAUNCHER_DESKTOP="$scratch/desktop"
+          timeout 60 snap run horizon-launcher --help > help.txt
+          grep -F 'Usage: horizon-launcher' help.txt
+      - name: Publish the tested revision to stable and edge
         uses: snapcore/action-publish@214b86e5ca036ead1668c79afb81e550e6c54d40
         env:
           SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
         with:
           snap: ${{ steps.pack.outputs.snap }}
-          release: edge
+          release: stable,edge
