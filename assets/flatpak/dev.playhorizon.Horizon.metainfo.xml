@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.playhorizon.Horizon</id>
+  <name>Horizon</name>
+  <summary>Play Minecraft Java Edition with a native Rust client</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LGPL-3.0-or-later</project_license>
+  <developer id="dev.playhorizon"><name>Horizon contributors</name></developer>
+  <description>
+    <p>Sign in with your Microsoft account, prepare a game installation and play solo or join friends. Horizon reimplements Minecraft Java Edition in Rust.</p>
+    <p>You need a Minecraft Java Edition account and a Vulkan driver. The launcher downloads the game and required resources separately. Minecraft assets are not included.</p>
+    <p>Horizon is an independent project and is not affiliated with Mojang or Microsoft.</p>
+  </description>
+  <launchable type="desktop-id">dev.playhorizon.Horizon.desktop</launchable>
+  <url type="homepage">https://playhorizon.dev</url>
+  <url type="bugtracker">https://github.com/horizon-rust/horizon/issues</url>
+  <url type="vcs-browser">https://github.com/horizon-rust/horizon</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The launcher home screen</caption>
+      <image>https://raw.githubusercontent.com/horizon-rust/horizon/main/launcher/docs/play.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1">
+    <content_attribute id="violence-fantasy">mild</content_attribute>
+    <content_attribute id="social-chat">intense</content_attribute>
+    <content_attribute id="social-info">mild</content_attribute>
+  </content_rating>
+</component>

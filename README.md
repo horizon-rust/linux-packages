@@ -137,3 +137,21 @@ edge releases, register horizon-launcher, set SNAPCRAFT_STORE_CREDENTIALS
 as an Actions secret scoped to this snap and edge, then set the SNAP_EDGE
 repository variable to true and run Linux packages without a version override.
 Review the first installation before enabling any stable release channel.
+
+## Horizon Flatpak repository
+
+Install the x86-64 build with Flatpak. Flathub supplies the Freedesktop
+runtime. Horizon signs and hosts the application separately.
+
+```sh
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --user --if-not-exists horizon https://horizon-rust.github.io/linux-packages/horizon.flatpakrepo
+flatpak install --user horizon dev.playhorizon.Horizon
+flatpak run dev.playhorizon.Horizon
+```
+
+Updates arrive through the desktop software center or `flatpak update`.
+If you already use FlatPark, check the current origin with
+`flatpak info --show-origin dev.playhorizon.Horizon` before changing remotes.
+The sandbox has no general home directory access. Gamepad access, external
+world imports, sign-in and gameplay still need testing.

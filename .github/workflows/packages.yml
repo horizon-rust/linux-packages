@@ -97,7 +97,7 @@ jobs:
         with:
           name: linux-packages
           path: out
-      - run: sudo apt-get update -qq && sudo apt-get install -y rpm createrepo-c
+      - run: sudo apt-get update -qq && sudo apt-get install -y rpm createrepo-c flatpak appstream appstream-compose hicolor-icon-theme
       - name: Sign and verify
         env:
           PACKAGING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
@@ -109,6 +109,7 @@ jobs:
           printf '%s' "$PACKAGING_KEY" | gpg --batch --import
           unset PACKAGING_KEY
           ./sign.sh
+          ./assets/flatpak/export.sh
           rm out/recipes.tar.gz
       - uses: actions/upload-pages-artifact@v3
         with:
