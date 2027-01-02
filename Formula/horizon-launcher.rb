@@ -1,9 +1,9 @@
 class HorizonLauncher < Formula
   desc "Install, prepare and play Horizon"
   homepage "https://playhorizon.dev"
-  url "https://github.com/horizon-rust/horizon/releases/download/launcher@0.2.185/horizon-launcher-linux-x86_64.tar.gz"
-  version "0.2.185"
-  sha256 "b7058af320133d97bb4180e51d2539e0e000ba3eaba97207065ae7bd0998eb81"
+  url "https://github.com/horizon-rust/horizon/releases/download/launcher@0.2.190/horizon-launcher-linux-x86_64.tar.gz"
+  version "0.2.190"
+  sha256 "77870630147268e41f8dd46c87271a79da2efb3d89d20f5a2f424eb10ad15922"
   license "LGPL-3.0-or-later"
 
   depends_on :linux
