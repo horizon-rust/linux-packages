@@ -1,14 +1,14 @@
 pkgname="horizon-launcher-bin"
 gives="horizon-launcher"
-pkgver="0.2.190"
+pkgver="0.2.192"
 pkgdesc="Install, prepare and play Horizon"
 arch=("amd64")
 url="https://playhorizon.dev"
 license=("LGPL-3.0-or-later" "MIT" "OFL-1.1")
 maintainer=("rdbtCVS <87152661+rdbtCVS@users.noreply.github.com>")
 depends=("libc6>=2.35" "libgcc-s1" "libudev1" "libxcb1" "libxkbcommon0" "libxkbcommon-x11-0" "libwayland-client0" "libvulkan1" "xdg-utils" "hicolor-icon-theme")
-source=("https://github.com/horizon-rust/horizon/releases/download/launcher%400.2.190/horizon-launcher-linux-x86_64.tar.gz" "https://raw.githubusercontent.com/horizon-rust/horizon/launcher%400.2.190/packaging/linux/horizon-launcher.desktop" "https://raw.githubusercontent.com/horizon-rust/horizon/launcher%400.2.190/packaging/icons/hicolor/scalable/apps/horizon.svg")
-sha256sums=("77870630147268e41f8dd46c87271a79da2efb3d89d20f5a2f424eb10ad15922" "5eae71e2917033db6841a604ec9a061386b279fd37cc978c12a2a0a0a2c555b4" "2a8c0871ae8a1fc4d3be47c8ce187ee5411d9553da241411ddd7e75c61373eb3")
+source=("https://github.com/horizon-rust/horizon/releases/download/launcher%400.2.192/horizon-launcher-linux-x86_64.tar.gz" "https://raw.githubusercontent.com/horizon-rust/horizon/launcher%400.2.192/packaging/linux/horizon-launcher.desktop" "https://raw.githubusercontent.com/horizon-rust/horizon/launcher%400.2.192/packaging/icons/hicolor/scalable/apps/horizon.svg")
+sha256sums=("ad667630706d911b7370fac0e36aa4ddeb0df026942b6d2814ac9b9e8864954f" "5eae71e2917033db6841a604ec9a061386b279fd37cc978c12a2a0a0a2c555b4" "2a8c0871ae8a1fc4d3be47c8ce187ee5411d9553da241411ddd7e75c61373eb3")
 
 package() {
   install -Dm755 horizon-launcher "${pkgdir}/usr/lib/horizon-launcher/horizon-launcher"

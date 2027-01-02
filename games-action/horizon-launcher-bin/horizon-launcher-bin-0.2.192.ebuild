@@ -2,7 +2,7 @@ EAPI=8
 inherit desktop
 DESCRIPTION="Install, prepare and play Horizon"
 HOMEPAGE="https://playhorizon.dev"
-SRC_URI="https://github.com/horizon-rust/horizon/releases/download/launcher@0.2.190/horizon-launcher-linux-x86_64.tar.gz -> ${P}.tar.gz"
+SRC_URI="https://github.com/horizon-rust/horizon/releases/download/launcher@0.2.192/horizon-launcher-linux-x86_64.tar.gz -> ${P}.tar.gz"
 S="${WORKDIR}"
 LICENSE="LGPL-3+ MIT OFL-1.1"
 SLOT="0"
